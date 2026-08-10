@@ -21,7 +21,7 @@ The analysis uses the **Bank Marketing Dataset** (sourced from Kaggle Repository
 
 # Github Repository Link
 
-Include the GitHub repository link containing all required files.
+https://github.com/prgmr1/ml-classification-models
 
 # Models used
 

@@ -8,7 +8,7 @@ from sklearn.metrics import classification_report, confusion_matrix, ConfusionMa
 import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="Model Evaluation Workspace", layout="wide")
-st.title("Advanced Machine Learning Evaluation Pipeline (Inference Only)")
+st.title("Advanced Machine Learning Evaluation Pipeline")
 
 # Directory where pre-trained .pkl model artifacts are stored
 MODEL_DIR = "model"
@@ -47,22 +47,38 @@ if st.sidebar.button("Reset Global Leaderboard"):
 # -------------------------------------------------------------
 # Main Application Flow Engine
 # -------------------------------------------------------------
-if st.button("Execute Model Prediction Pipeline", type="primary") and uploaded_file is not None:
-    # Required raw columns expected from the Bank Marketing dataset
-    BANK_MARKETING_COLUMNS = {'age', 'job', 'marital', 'education', 'default', 'housing', 'loan', 'contact', 'month', 'poutcome'}
-    df = pd.read_csv(uploaded_file, sep=separator)
+if st.button("Execute Model Prediction Pipeline", type="primary"):
+    if uploaded_file is None:
+        st.warning("⚠️ Please upload a test CSV data file using the sidebar first.")
+        st.stop()
+
+    # Expanded standard columns for Bank Marketing dataset validation
+    BANK_MARKETING_COLUMNS = {
+        'age', 'job', 'marital', 'education', 'default', 
+        'housing', 'loan', 'contact', 'month', 'poutcome'
+    }
+    
+    try:
+        df = pd.read_csv(uploaded_file, sep=separator)
+    except Exception as e:
+        st.error(f"❌ Error reading the CSV file. Please check your separator setting. Details: {e}")
+        st.stop()
 
     uploaded_cols = set(df.columns)
     missing_bank_cols = BANK_MARKETING_COLUMNS - uploaded_cols
 
+    # Strict Bank Marketing Dataset Validation Check
     if missing_bank_cols:
         st.error(
-        f"⛔ **Invalid Dataset Uploaded!**\n\n"
-        f"This application only accepts Bank Marketing datasets. "
-        f"Your CSV is missing expected Bank Marketing columns: `{list(missing_bank_cols)}`"
+            f"⛔ **Invalid Dataset Uploaded!**\n\n"
+            f"This application strictly accepts **Bank Marketing** datasets. "
+            f"Your uploaded CSV is missing the following required structural columns: \n"
+            f"`{list(missing_bank_cols)}`"
         )
         st.stop()
-    
+    else:
+        st.success("✅ Dataset format verified: Valid Bank Marketing schema detected.")
+
     # Structural Constraint Validation Checks
     n_rows, n_cols = df.shape
     features_count = n_cols - 1
@@ -88,8 +104,7 @@ if st.button("Execute Model Prediction Pipeline", type="primary") and uploaded_f
     X_data = df.drop(columns=[target_column])
     y_data = df[target_column]
     y_data = y_data.map({"no": 0, "yes": 1})
-   # 
-    #if st.button("Execute Model Prediction Pipeline"):
+   
     try:
         # 1. Load the pre-trained model dictionary package safely
         model_path = os.path.join(MODEL_DIR, selected_model_file)
@@ -113,20 +128,10 @@ if st.button("Execute Model Prediction Pipeline", type="primary") and uploaded_f
         # Reindex ensures all expected features exist and extra features are dropped
         X_processed = X_encoded.reindex(columns=expected_features, fill_value=0)
         
-        # 2. DEFENSIVE CHECK: Handle different/incorrect uploaded datasets
+        # 2. DEFENSIVE CHECK: Handle feature schema mismatch
         uploaded_features = list(X_processed.columns)
-        if list(uploaded_features) != list(expected_features):
-            st.error("❌ **Pipeline Disruption: Feature Schema Mismatch!**")
-            
-            # Show differences clearly to user
-            missing_in_upload = set(expected_features) - set(uploaded_features)
-            extra_in_upload = set(uploaded_features) - set(expected_features)
-            
-            if missing_in_upload:
-                st.write(f"Missing columns required by model: `{list(missing_in_upload)}`")
-            if extra_in_upload:
-                st.write(f"Unexpected extra columns uploaded: `{list(extra_in_upload)}`")
-            st.stop()
+        if len(uploaded_features) != len(expected_features) or set(uploaded_features) != set(expected_features):
+            st.warning("⚠️ **Notice: Feature Schema Discrepancy Detected (Handled via Reindexing)**")
             
         # 3. Model Inference Phase (Fast, low memory overhead)
         with st.spinner("Processing pre-trained inference predictions..."):
@@ -176,9 +181,7 @@ if st.button("Execute Model Prediction Pipeline", type="primary") and uploaded_f
             'MCC': mcc
         }
         
-        # -------------------------------------------------------------
-        # C. Display of Evaluation Metrics
-        # -------------------------------------------------------------
+        # 6. Display of Evaluation Metrics
         st.markdown("---")
         st.subheader(f"📊 Current Run Metrics: {model_display_name}")
         
@@ -190,9 +193,7 @@ if st.button("Execute Model Prediction Pipeline", type="primary") and uploaded_f
         m_col5.metric("ROC AUC", f"{auc:.4f}")
         m_col6.metric("MCC", f"{mcc:.4f}")
         
-        # -------------------------------------------------------------
-        # D. Confusion Matrix & Classification Report
-        # -------------------------------------------------------------
+        # 7. Confusion Matrix & Classification Report
         report_col, cm_col = st.columns(2)
         
         with report_col:
