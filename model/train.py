@@ -6,7 +6,7 @@ from sklearn.model_selection import train_test_split
 
 #load the test data
 def load_test_data():
-    test_data = pd.read_csv("data/bank-additional-full.csv",sep=";")
+    test_data = pd.read_csv("trainingdata/bank-additional-full.csv",sep=";")
     test_data = test_data.drop(columns=["duration"])
     return test_data
 
