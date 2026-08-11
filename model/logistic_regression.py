@@ -18,10 +18,11 @@ def train(X_train, X_test, y_train, y_test):
 
     # Make predictions on the test data
    y_pred = model_pipeline.predict(X_test)
+   y_prob = model_pipeline.predict_proba(X_test)[:, 1]
 
     #Save the trained model to a file
    joblib.dump(model_pipeline, "model/logistic_regression_model.pkl")
 
     # Calculate evaluation metrics
     # Calculate evaluation metrics
-   return generate_evaluation_metrics(y_test, y_pred, model_name="Logistic Regression Classifier")
+   return generate_evaluation_metrics(y_test, y_pred, y_prob, model_name="Logistic Regression Classifier")
