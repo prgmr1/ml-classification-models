@@ -41,7 +41,7 @@ def train_models(input_data, target_data):
         
         print(f"{model_name} model trained and saved successfully.")
 
-    return
+    return X_test.index
 
 #main function to load the test data and train the models
 if __name__ == "__main__":
@@ -49,4 +49,14 @@ if __name__ == "__main__":
     input_data = test_data.drop(columns=["y"])
     target_data = test_data["y"]
 
-    train_models(input_data, target_data)
+    test_index = train_models(input_data, target_data)
+   
+    # Save the untouched, original-schema rows for the held-out test
+    # split as test_data.csv. Because these rows were excluded from
+    # X_train/y_train above, they were never seen by any model during
+    # training -- so results from the Streamlit app will match the
+    # metrics reported in the README.
+    test_data_raw = test_data.loc[test_index]
+    test_data_raw.to_csv("test_data.csv", sep=";", index=False)
+    print(f"Saved held-out test_data.csv with {len(test_data_raw)} rows "
+             f"(never used in training).")
