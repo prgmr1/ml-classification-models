@@ -24,7 +24,7 @@ if 'leaderboard' not in st.session_state:
 # -------------------------------------------------------------
 st.sidebar.header("1. Dataset Upload Box")
 uploaded_file = st.sidebar.file_uploader("Upload Test CSV Data File", type=["csv"])
-target_column = st.sidebar.text_input("Specify Target / Label Column Name:", value="target")
+target_column = st.sidebar.text_input("Specify Target / Label Column Name:", value="y")
 separator = st.sidebar.text_input("Specify CSV Separator (default is ';'):", value=";")
 
 # -------------------------------------------------------------
